@@ -681,6 +681,8 @@ const AnfrageSitzlift: React.FC = () => {
   const [klientLoeschenAdminKlientBestaetigt, setKlientLoeschenAdminKlientBestaetigt] = useState(false);
   const [klientLoeschenAdminDuplikatBestaetigt, setKlientLoeschenAdminDuplikatBestaetigt] = useState(false);
   const [isAnrufEinstellungenModalOpen, setIsAnrufEinstellungenModalOpen] = useState(false);
+  const [isKontaktpraferenzenModalOpen, setIsKontaktpraferenzenModalOpen] = useState(false);
+  const closeAnrufEinstellungenModal = () => setIsAnrufEinstellungenModalOpen(false);
   /** Nur Demo/Preview: Ansicht im Anruf-Modal (Standard / Admin) */
   const [anrufDemoModus, setAnrufDemoModus] = useState<
     'telefonie-aktiv' | 'abgemeldet' | 'admin' | 'admin-anmelden'
@@ -952,14 +954,14 @@ const AnfrageSitzlift: React.FC = () => {
   const handleAnrufEinstellungenSpeichernAdminAbmeldung = () => {
     if (!anrufAdminTelefonieAbmeldungBestaetigt) return;
     setAnrufDemoModus('abgemeldet');
-    setIsAnrufEinstellungenModalOpen(false);
+    closeAnrufEinstellungenModal();
     showAppToast('email');
   };
 
   const handleAnrufEinstellungenSpeichernAdminTelefonieAnmeldung = () => {
     if (!anrufAdminTelefonieAnmeldungBestaetigt) return;
     setAnrufDemoModus('telefonie-aktiv');
-    setIsAnrufEinstellungenModalOpen(false);
+    closeAnrufEinstellungenModal();
   };
 
   const handleAnrufLandingEinstellungenZuruecksetzen = () => {
@@ -1090,6 +1092,7 @@ const AnfrageSitzlift: React.FC = () => {
   const guidanceSidebarObscuredByOtherModal =
     isKlientLoeschenModalOpen ||
     isAnrufEinstellungenModalOpen ||
+    isKontaktpraferenzenModalOpen ||
     isPhoneModalOpen;
 
   /** Während „Anfrage abschicken“ (Weiterleiten) offen ist: immer volle Gesprächshilfen, nie ausgrauen */
@@ -1439,6 +1442,20 @@ const AnfrageSitzlift: React.FC = () => {
                 {isAktionenDropdownOpen && (
                   <div className="aktionen-dropdown-menu" role="menu">
                     <div className="aktionen-dropdown-section" role="none">
+                      <button
+                        type="button"
+                        className="aktionen-dropdown-item"
+                        role="menuitem"
+                        onClick={() => {
+                          setIsKontaktpraferenzenModalOpen(true);
+                          setIsAktionenDropdownOpen(false);
+                        }}
+                      >
+                        <span className="aktionen-dropdown-icon" aria-hidden="true">
+                          ⚙️
+                        </span>
+                        Kontakpräferenzen
+                      </button>
                       <button
                         type="button"
                         className="aktionen-dropdown-item aktionen-dropdown-item--danger"
@@ -2575,9 +2592,53 @@ const AnfrageSitzlift: React.FC = () => {
         </div>
       )}
 
+      {/* Kontakpräferenzen Modal */}
+      {isKontaktpraferenzenModalOpen && (
+        <div className="modal-overlay" onClick={() => setIsKontaktpraferenzenModalOpen(false)}>
+          <div
+            className="modal-content klient-loeschen-modal anruf-einstellungen-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h2 className="klient-loeschen-title">Kontakpräferenzen</h2>
+            <div className="klient-loeschen-sections">
+              <div className="klient-loeschen-row">
+                <div className="klient-loeschen-row-label">Kontakpräferenzen anpassen:</div>
+                <div className="klient-loeschen-row-body">
+                  Der Klient kann seine <strong>Kontakpräferenzen</strong> über eine <strong>Landingpage</strong>{' '}
+                  anpassen. Bitte E-Mail mit Link zur Landingpage versenden.
+                </div>
+              </div>
+            </div>
+            <p className="klient-loeschen-hinweis">
+              <strong>Hinweis:</strong> Die Anfrage wird mit Versenden der E-Mail geschlossen.
+            </p>
+            <div className="klient-loeschen-grund-line klient-loeschen-footer-line" aria-hidden="true" />
+            <div className="klient-loeschen-actions">
+              <button
+                type="button"
+                className="btn-blue klient-loeschen-action-btn"
+                onClick={() => {
+                  showAppToast('email');
+                  setIsKontaktpraferenzenModalOpen(false);
+                }}
+              >
+                E-Mail mit Link zur Landingpage versenden
+              </button>
+              <button
+                type="button"
+                className="btn-orange klient-loeschen-action-btn"
+                onClick={() => setIsKontaktpraferenzenModalOpen(false)}
+              >
+                Schließen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Anruf-Einstellungen Modal */}
       {isAnrufEinstellungenModalOpen && (
-        <div className="modal-overlay" onClick={() => setIsAnrufEinstellungenModalOpen(false)}>
+        <div className="modal-overlay" onClick={closeAnrufEinstellungenModal}>
           <div
             className={`modal-content klient-loeschen-modal anruf-einstellungen-modal${
               anrufDemoModus === 'admin' ? ' anruf-einstellungen-modal--wide' : ''
@@ -2905,7 +2966,7 @@ const AnfrageSitzlift: React.FC = () => {
                   className="btn-blue klient-loeschen-action-btn"
                   onClick={() => {
                     showAppToast('email');
-                    setIsAnrufEinstellungenModalOpen(false);
+                    closeAnrufEinstellungenModal();
                   }}
                 >
                   E-Mail mit Link zur Landingpage versenden
@@ -2924,7 +2985,7 @@ const AnfrageSitzlift: React.FC = () => {
               <button
                 type="button"
                 className="btn-orange klient-loeschen-action-btn"
-                onClick={() => setIsAnrufEinstellungenModalOpen(false)}
+                onClick={closeAnrufEinstellungenModal}
               >
                 Schließen
               </button>
